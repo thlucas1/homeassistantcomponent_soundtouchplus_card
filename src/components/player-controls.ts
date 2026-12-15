@@ -20,6 +20,8 @@ import {
   mdiShuffleDisabled,
   mdiSkipNext,
   mdiSkipPrevious,
+  mdiThumbDownOutline,
+  mdiThumbUpOutline,
   mdiTuneVertical,
 } from '@mdi/js';
 
@@ -41,10 +43,11 @@ import { AlertUpdatesBase } from '../sections/alert-updates-base';
 import { Section } from '../types/section';
 
 const { NEXT_TRACK, PAUSE, PLAY, PREVIOUS_TRACK, REPEAT_SET, SHUFFLE_SET, TURN_OFF, TURN_ON } = MediaPlayerEntityFeature;
-const ACTION_FAVES = 900000000000;    // not using this feature for now - maybe later?
+const ACTION_FAVES =  900000000000;    // not using this feature for now - maybe later?
 const TONE_CONTROLS = 990000000000;
-const SOURCES = 999000000000;
-
+const THUMBS_UP =     990100000000;
+const THUMBS_DOWN =   990200000000;
+const SOURCES =       999000000000;
 
 class PlayerControls extends AlertUpdatesBase {
 
@@ -85,6 +88,7 @@ class PlayerControls extends AlertUpdatesBase {
     const isIdle = [MediaPlayerState.IDLE].includes(this.player.state) && nothing;
     const isOff = [MediaPlayerState.OFF].includes(this.player.state) && nothing;
     const isUnknown = [MediaPlayerState.UNKNOWN].includes(this.player.state) && nothing;
+    const isRatingEnabled = this.player.attributes.stp_nowplaying_isratingenabled && nothing; // assume ratings are enabled
 
     // set button color based on selected option.
     const colorActionFavorites = (this.isActionFavoritesVisible);
@@ -93,6 +97,13 @@ class PlayerControls extends AlertUpdatesBase {
     const colorPlay = (this.player.state == MediaPlayerState.PAUSED);
     const colorPower = (this.player.isPoweredOffOrUnknown());
     const colorToneControls = (this.isToneControlsVisible);
+    const colorRatingUp = ["UP"].includes(this.player.attributes.stp_nowplaying_rating || "");
+    const colorRatingDown = ["DOWN"].includes(this.player.attributes.stp_nowplaying_rating || "");
+
+    debuglog("%crender - stp_nowplaying_isratingenabled = %s",
+        "color: gold;",
+        JSON.stringify(this.player.attributes.stp_nowplaying_isratingenabled),
+      );
 
     // render html.
     // hide / display controls based on player state:
@@ -110,6 +121,10 @@ class PlayerControls extends AlertUpdatesBase {
               <ha-icon-button @click=${() => this.onClickAction(NEXT_TRACK)}     hide=${this.hideFeature(NEXT_TRACK)}     .path=${mdiSkipNext} label="Next Track" style=${this.styleIcon()}></ha-icon-button>
               <ha-icon-button @click=${() => this.onClickAction(REPEAT_SET)}     hide=${this.hideFeature(REPEAT_SET)}     .path=${this.getRepeatIcon()} label="Repeat" style=${this.styleIcon(colorRepeat)} ></ha-icon-button>
               <ha-icon-button @click=${() => this.onClickAction(TONE_CONTROLS)}  hide=${this.hideFeature(TONE_CONTROLS)}  .path=${mdiTuneVertical} label="Tone Controls" style=${this.styleIcon(colorToneControls)} ></ha-icon-button>
+              ${isRatingEnabled ? html`
+                <ha-icon-button @click=${() => this.onClickAction(THUMBS_DOWN)}  hide=${this.hideFeature(THUMBS_DOWN)}    .path=${mdiThumbDownOutline} label="Rating Down" style=${this.styleIcon(colorRatingDown)} ></ha-icon-button>
+                <ha-icon-button @click=${() => this.onClickAction(THUMBS_UP)}    hide=${this.hideFeature(THUMBS_UP)}      .path=${mdiThumbUpOutline} label="Rating Up" style=${this.styleIcon(colorRatingUp)} ></ha-icon-button>
+              ` : nothing}
           </div>
           <div class="iconsPower" hide=${isOff || isUnknown}>
               <ha-icon-button @click=${() => this.onClickAction(TURN_ON)}        hide=${this.hideFeature(TURN_ON)}        .path=${mdiPower} label="Turn On" style=${this.styleIcon(colorPower)}></ha-icon-button>
@@ -497,6 +512,14 @@ class PlayerControls extends AlertUpdatesBase {
 
         await this.mediaControlService.shuffle_set(this.player, !this.player.attributes.shuffle);
 
+      } else if (action == THUMBS_DOWN) {
+
+        await this.soundTouchPlusService.RemoteKeyPress(this.player, "THUMBS_DOWN", "press");
+
+      } else if (action == THUMBS_UP) {
+
+        await this.soundTouchPlusService.RemoteKeyPress(this.player, "THUMBS_UP", "press");
+
       } else if (action == TURN_OFF) {
 
         await this.soundTouchPlusService.turn_off(this.player);
@@ -585,6 +608,10 @@ class PlayerControls extends AlertUpdatesBase {
     } else if (feature == TONE_CONTROLS) {
 
       return this.config.playerControlsHideToneControls || nothing;
+
+    } else if ([THUMBS_DOWN,THUMBS_UP].includes(feature)) {
+
+      return this.config.playerControlsHideRatingControls || nothing;
 
     } else if (feature == TURN_ON) {
 

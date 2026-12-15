@@ -53,6 +53,12 @@ const CONFIG_SETTINGS_SCHEMA = [
     selector: { boolean: {} },
   },
   {
+    name: 'playerControlsHideRatingControls',
+    label: 'Hide rating control buttons in the controls area',
+    required: false,
+    selector: { boolean: {} },
+  },
+  {
     name: 'playerControlsHide',
     label: 'Hide controls area of the Player section form',
     required: false,

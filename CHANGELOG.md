@@ -6,6 +6,12 @@ Change are listed in reverse chronological order (newest to oldest).
 
 <span class="changelog">
 
+###### [ 1.0.38 ] - 2026/12/15
+
+  * Added thumbs up / down rating buttons to show the status of the `stp_nowplaying_rating` attribute, for sources that have ratings enabled.  These buttons are automatically hidden if the source does not support ratings (e.g. via `stp_nowplaying_isratingenabled` attribute value).
+  * Added card configuration property `playerControlsHideRatingControls`: Hide thumbs up / down rating buttons in the controls area of the Player section form for sources that support ratings. 
+  * Updated editor controls to display boolean switch settings closer together to save display space.
+
 ###### [ 1.0.37 ] - 2026/10/27
 
   * Restored power button visibility if the current state of the media player is `unknown`.

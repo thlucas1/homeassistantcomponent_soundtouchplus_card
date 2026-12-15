@@ -180,6 +180,14 @@ export interface CardConfig extends LovelaceCardConfig {
   playerControlsHidePlayPause?: boolean;
 
   /**
+   * Hide thumbs up / down rating buttons in the controls area of the Player section form.
+   * Rating buttons are automatically hidden if the selected SOURCE does not support 
+   * ratings (e.g. if the `stp_nowplaying_isratingenabled` player attribute is true).
+   * Default is false.
+   */
+  playerControlsHideRatingControls?: boolean;
+
+  /**
    * Hide repeat button in the controls area of the Player section form.
    * Default is false.
    */

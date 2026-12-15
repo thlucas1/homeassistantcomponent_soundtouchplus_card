@@ -833,6 +833,7 @@ export class Card extends AlertUpdatesBase {
     newConfig.playerHeaderHideProgressBar = newConfig.playerHeaderHideProgressBar || false;
     newConfig.playerControlsHideFavorites = newConfig.playerControlsHideFavorites || false;
     newConfig.playerControlsHidePlayPause = newConfig.playerControlsHidePlayPause || false;
+    newConfig.playerControlsHideRatingControls = newConfig.playerControlsHideRatingControls || false;
     newConfig.playerControlsHideRepeat = newConfig.playerControlsHideRepeat || false;
     newConfig.playerControlsHideShuffle = newConfig.playerControlsHideShuffle || false;
     newConfig.playerControlsHideToneControls = newConfig.playerControlsHideToneControls || false;
